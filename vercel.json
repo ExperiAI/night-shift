@@ -8,20 +8,7 @@
     { "source": "/wall", "destination": "/wall.html" },
     { "source": "/tent", "destination": "/tent.html" }
   ],
-  "crons": [
-    {
-      "path": "/api/paint",
-      "schedule": "*/15 * * * *"
-    },
-    {
-      "path": "/api/inbox",
-      "schedule": "7,22,37,52 * * * *"
-    },
-    {
-      "path": "/api/critic",
-      "schedule": "30 4 * * *"
-    }
-  ],
+  "crons": [],
   "headers": [
     {
       "source": "/api/(.*)",

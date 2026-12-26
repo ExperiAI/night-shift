@@ -1,5 +1,5 @@
 // The commission desk: what happens when someone asks for a painting.
-import { gatekeeperSystemPrompt, INVITE, SIGNOFF, PHOTO, SHARE, REGISTERS, REGISTER_KEYS, registerByKey, composePrompt, isStudioSender, EXCEPTIONS, endLineFor, type Take, type Register, type Exception, silenceFor } from './artist.js';
+import { STUDIO_CLOSED, CLOSED_LINE, gatekeeperSystemPrompt, INVITE, SIGNOFF, PHOTO, SHARE, REGISTERS, REGISTER_KEYS, registerByKey, composePrompt, isStudioSender, EXCEPTIONS, endLineFor, type Take, type Register, type Exception, silenceFor } from './artist.js';
 import { chatJSON } from './openrouter.js';
 import { all, load, newId, save, saveFeedback, storeReference, allFeedback, deleteFeedback, filesOf, deleteFiles, wordsPrivate, type Commission } from './store.js';
 export { wordsPrivate };
@@ -265,6 +265,7 @@ export function validateRegister(raw: unknown): Register | null {
 }
 
 export async function receive(textRaw: unknown, fromRaw: unknown, origin: string, photoRaw?: unknown, anonymousRaw?: unknown, ip: string | null = null, registerRaw?: unknown, exceptionRaw?: unknown, roomRaw?: unknown, sourceRaw?: unknown): Promise<Receipt> {
+  if (STUDIO_CLOSED) throw Object.assign(new Error(CLOSED_LINE), { status: 410 }); // closed 2026-12-26 (artist.ts): every door comes through here
   const anonymous = anonymousRaw === true || anonymousRaw === 'true';
   const roomCode = validateRoomCode(roomRaw);
   const exception = validateException(exceptionRaw, ip);

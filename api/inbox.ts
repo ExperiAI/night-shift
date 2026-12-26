@@ -3,6 +3,7 @@
 // commissions. RULE: the human gateway commissions through the machine gateway — it POSTs
 // to /api/commission exactly as an agent would — so every capability built for the API and
 // MCP is available to people on Instagram by default, and nothing exists only for humans.
+import { STUDIO_CLOSED } from './_lib/artist.js';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { chatJSON } from './_lib/openrouter.js';
 import { instagramAccount, listComments, listMessages, replyToComment, sendMessage, commentOnPost, notifyOwner } from './_lib/zernio.js';
@@ -39,6 +40,7 @@ const REACT_MODEL = process.env.REACT_MODEL ?? 'anthropic/claude-haiku-4-5'; // 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const secret = process.env.CRON_SECRET;
   if (secret && req.headers.authorization !== `Bearer ${secret}`) return res.status(401).end();
+  if (STUDIO_CLOSED) return res.status(200).json({ closed: true }); // closed 2026-12-26: a push from Instagram starts no round
   const dry = req.query.dry === '1';
   // Zernio's push (message.received / comment.received, carrying our secret as a custom header): start a round on its
   // own function and answer Zernio now. The payload is not read — the round reads the inbox as the cron does, and the

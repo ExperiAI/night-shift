@@ -156,6 +156,13 @@ export const STUDIO_SENDER = 'the studio';
  *  were all the studio's own. While this is true the studio does not commission itself: no quiet-day painting and
  *  no exam. The desk stays open, so a commission someone sends is still painted. Set to false to resume. */
 export const STUDIO_PAUSED = true;
+/** Closed by Diego on 2026-12-26 ("agreed": stop the three scheduled jobs and close the commission desk; the gallery
+ *  and the Instagram account stay). Nobody outside his own circle ever commissioned a painting. While this is true the
+ *  desk refuses every new commission, from the page, HTTP, MCP and Instagram alike, and vercel.json carries no crons.
+ *  Reading, cancelling and burning an existing commission still work. To reopen: set to false and restore the three
+ *  crons in vercel.json (git show 8f1a4af:vercel.json). */
+export const STUDIO_CLOSED = true;
+export const CLOSED_LINE = 'Night Shift is closed. The paintings stay on the wall.';
 export function isStudioSender(from: string | null | undefined): boolean { return String(from ?? '').trim().toLowerCase() === STUDIO_SENDER; }
 
 /** Studio plumbing that must never appear on the public wall or reach the critic (the dealer's and the engineer's bar). */
