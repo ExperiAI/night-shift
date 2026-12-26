@@ -5,7 +5,7 @@
 // the system evolves. Night Shift's soul is not up for change here; the NEXT painter is.
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { all, allFeedback, saveFeedback, saveCritique, latestCritiques, newId, type Critique, type ExamSitting, type QuietSitting } from './_lib/store.js';
-import { ARTIST, REGISTERS, registerByKey, isStudioPlumbing } from './_lib/artist.js';
+import { ARTIST, REGISTERS, registerByKey, isStudioPlumbing, STUDIO_PAUSED } from './_lib/artist.js';
 import { ORIGIN } from './_lib/origin.js';
 import { instagramAccount, audience, publishStory, canPost, postInsights, type PostInsight } from './_lib/zernio.js';
 import { openDoorStory } from './_lib/compose.js';
@@ -28,6 +28,7 @@ async function openDoor(): Promise<boolean> {
 /** The studio sits the next exam itself when there is room today (issue #17): one per critic run, so each gets
  *  the stranger's verdict on its own. Through the public desk, as any agent would, with the exam's register. */
 async function sitExam(allDocs: { text: string; created: string; status: string; seed?: string }[]): Promise<ExamSitting | null> {
+  if (STUDIO_PAUSED) return null; // paused 2026-12-26: the studio files nothing of its own (artist.ts)
   const exam = nextExam(allDocs);
   if (!exam || acceptedToday(allDocs as any) >= STUDIO_CAP) return null;
   const r = await fetch(`${ORIGIN}/api/commission`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-night-shift-internal': process.env.CRON_SECRET ?? '' }, body: JSON.stringify({ text: exam.commission, from: STUDIO_SENDER, register: exam.register, exception: exam.exception }) });
@@ -37,6 +38,7 @@ async function sitExam(allDocs: { text: string; created: string; status: string;
 /** A quiet studio commissions itself (issue #37): at most one a day, under its own name, through the same desk.
  *  Not on a morning an exam went, nor past the studio cap, nor when anyone else asked in the last day. */
 async function sitQuiet(allDocs: { text: string; from?: string | null; created: string; status: string; seed?: string }[], exam: ExamSitting | null): Promise<QuietSitting | null> {
+  if (STUDIO_PAUSED) return null; // paused 2026-12-26: no quiet-day painting (artist.ts)
   if ((exam && exam.status >= 200 && exam.status < 300) || acceptedToday(allDocs as any) >= STUDIO_CAP || !isQuiet(allDocs)) return null;
   const text = await pickMoment(allDocs);
   if (!text) return null;

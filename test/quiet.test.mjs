@@ -38,3 +38,20 @@ test('the critic files it through the desk as the studio, only when no exam went
   assert.match(readFileSync(new URL('../api/status.ts', import.meta.url), 'utf8'), /quiet: critiques\[0\]\.quiet/);
   assert.doesNotMatch(readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'), /an exam it set itself/, 'not every studio commission is an exam now');
 });
+
+// Diego, 2026-12-26: "fine" to pausing the daily automatic posting. The switch lives in artist.ts.
+test('a paused studio files nothing of its own: no quiet-day painting, no exam, and no daily low-budget email above its own floor', async () => {
+  const { STUDIO_PAUSED } = await import('../api/_lib/artist.ts');
+  const { budgetProblems, PAUSED_KEY_FLOOR_USD, KEY_FLOOR_USD } = await import('../api/_lib/alarm.ts');
+  const critic = readFileSync(new URL('../api/critic.ts', import.meta.url), 'utf8');
+  assert.equal(typeof STUDIO_PAUSED, 'boolean');
+  const guards = critic.match(/if \(STUDIO_PAUSED\) return null;/g) ?? [];
+  assert.equal(guards.length, 2, 'sitExam and sitQuiet both stop at the switch');
+  assert.ok(critic.indexOf('if (STUDIO_PAUSED) return null;') < critic.indexOf('const exam = nextExam(allDocs);'), 'before the exam is chosen');
+  const b = { keyLimit: 40, keyRemaining: 4.49, weekUsd: 0, accountLeft: 24.05 };
+  assert.equal(budgetProblems(b, Date.now()).length, 1, `open studio: under the $${KEY_FLOOR_USD} floor speaks`);
+  assert.deepEqual(budgetProblems(b, Date.now(), PAUSED_KEY_FLOOR_USD), [], 'paused: $4.49 is about 29 paintings, nothing to say');
+  assert.equal(budgetProblems({ ...b, keyRemaining: 0.6 }, Date.now(), PAUSED_KEY_FLOOR_USD).length, 1, 'paused and nearly empty still speaks');
+  const alarm = readFileSync(new URL('../api/_lib/alarm.ts', import.meta.url), 'utf8');
+  assert.match(alarm, /STUDIO_PAUSED \? PAUSED_KEY_FLOOR_USD : KEY_FLOOR_USD/, 'the daily check uses the paused floor while paused');
+});

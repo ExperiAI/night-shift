@@ -151,6 +151,11 @@ export function endLineFor(id: string): string {
 /** The studio's own commissions (the exams) are shown on the wall marked as such, so the ledger never reads as a
  *  client list (the dealer's bar, issue #18). `scripts/exams.mjs` and the critic run file them under this name. */
 export const STUDIO_SENDER = 'the studio';
+/** Paused by Diego on 2026-12-26 ("fine" to pausing the daily automatic posting). From 6 September to that day the
+ *  studio posted 109 paintings, about one a day, and the account went from 2 followers to 6; the last 60 paintings
+ *  were all the studio's own. While this is true the studio does not commission itself: no quiet-day painting and
+ *  no exam. The desk stays open, so a commission someone sends is still painted. Set to false to resume. */
+export const STUDIO_PAUSED = true;
 export function isStudioSender(from: string | null | undefined): boolean { return String(from ?? '').trim().toLowerCase() === STUDIO_SENDER; }
 
 /** Studio plumbing that must never appear on the public wall or reach the critic (the dealer's and the engineer's bar). */

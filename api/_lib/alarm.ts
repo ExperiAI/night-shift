@@ -9,6 +9,7 @@
 // function log) and the caller gets `sent: false`, never a quiet success.
 import { createHash } from 'node:crypto';
 import { list, put } from '@vercel/blob';
+import { STUDIO_PAUSED } from './artist.js';
 
 export const ALERT_TO = () => process.env.ALERT_TO ?? 'admin@experiai.com';
 /** Resend's own sender reaches the account owner (admin@experiai.com) without a verified domain. */
@@ -16,6 +17,9 @@ export const ALERT_FROM = () => process.env.ALERT_FROM ?? 'Night Shift <onboardi
 export const SUBJECT_PREFIX = 'Night Shift: ';
 /** Below this many dollars left on the project key, say so. */
 export const KEY_FLOOR_USD = 5;
+/** While the studio is paused (artist.ts) it spends only when someone commissions, so the daily warning waits for
+ *  this lower floor: about six paintings left. Without it the same email would arrive every morning, saying nothing new. */
+export const PAUSED_KEY_FLOOR_USD = 1;
 /** Fewer days than this at the trailing week's spend, say so. */
 export const RUNWAY_FLOOR_DAYS = 10;
 /** What one painting costs, roughly (README, scripts/preflight.mjs): turns dollars into something a person can act on. */
@@ -72,11 +76,11 @@ const paintings = (n: number) => `~${Math.max(0, Math.floor(n / PAINTING_USD))} 
 const day = (days: number, now: number) => new Date(now + days * 86_400_000).toISOString().slice(0, 10);
 
 /** Every reason the budget is a problem today, in words a person can act on. Empty on an ordinary day. */
-export function budgetProblems(b: Budget, now = Date.now()): string[] {
+export function budgetProblems(b: Budget, now = Date.now(), floor = KEY_FLOOR_USD): string[] {
   const out: string[] = [];
   const check = (who: string, left: number) => {
     const days = runwayDays(left, b.weekUsd);
-    if (left < KEY_FLOOR_USD) out.push(`${who} has ${usd(left)} left (${paintings(left)}), under the ${usd(KEY_FLOOR_USD)} floor.`);
+    if (left < floor) out.push(`${who} has ${usd(left)} left (${paintings(left)}), under the ${usd(floor)} floor.`);
     else if (days != null && days < RUNWAY_FLOOR_DAYS) out.push(`${who} has ${usd(left)} left: at ${usd(b.weekUsd)}/week that is ~${Math.floor(days)} days, until ~${day(days, now)}.`);
   };
   if (b.keyRemaining != null) check(`The project key${b.keyLimit != null ? ` (limit ${usd(b.keyLimit)})` : ''}`, b.keyRemaining);
@@ -205,7 +209,7 @@ export async function dailyBudgetCheck(deps: { fetchFn?: Fetch; now?: number; re
     const problems = [`Could not read the OpenRouter budget: ${String(e.message).slice(0, 200)}`];
     return { ok: false, line: 'unreadable', problems, alert: await sendAlert('cannot read the OpenRouter budget', [...problems, NEXT_STEP[classify(e.message)]], deps.fetchFn) };
   }
-  const problems = budgetProblems(b, now), line = budgetLine(b, now);
+  const problems = budgetProblems(b, now, STUDIO_PAUSED ? PAUSED_KEY_FLOOR_USD : KEY_FLOOR_USD), line = budgetLine(b, now);
   if (!problems.length) return { ok: true, line, problems };
   return { ok: false, line, problems, alert: await sendAlert(`painting money runs low (${problems.length > 1 ? 'key and account' : problems[0].startsWith('The project key') ? 'key' : 'account'})`, [...problems, '', NEXT_STEP['out-of-credits'], '', line], deps.fetchFn) };
 }
