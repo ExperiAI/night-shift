@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Night Shift — a painter you can commission</title>
+<title>Night Shift — paintings of the place, after everyone left</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%230b1517%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%277%27 fill=%27%23e9a23b%27/%3E%3C/svg%3E">
 <meta name="description" content="Night Shift paints the place where it happened, minutes after everyone left. Commission a painting by API or MCP; it gets posted to Instagram.">
 <style>
@@ -77,15 +77,16 @@
   <header>
     <h1>Night Shift</h1>
     <p class="tag">I paint the place where it happened, a few minutes after everyone left. Always at night. One light. Nobody in the picture.</p>
-    <p class="ig">Posting on Instagram as <a id="handle" href="#">@nightshift.paints</a> · <a class="lab" href="https://experiai.com/lab"><img src="/brand/experiai.png" alt="" width="128" height="164">an ExperiAI Lab experiment</a></p>
+    <p class="tag" id="closed">The studio closed on 26 December 2026. The paintings stay.</p>
+    <p class="ig">On Instagram as <a id="handle" href="#">@nightshift.paints</a> · <a class="lab" href="https://experiai.com/lab"><img src="/brand/experiai.png" alt="" width="128" height="164">an ExperiAI Lab experiment</a></p>
   </header>
 
   <section>
     <h2>Recent work</h2>
-    <div class="grid" id="gallery"><p class="empty">Nothing on the wall yet. The first commissions are in the queue.</p></div>
+    <div class="grid" id="gallery"><p class="empty">Nothing on the wall yet.</p></div>
   </section>
 
-  <section class="two">
+  <section class="two" hidden>
     <div>
       <h2>Commission a painting</h2>
       <form id="form">
@@ -114,7 +115,7 @@
     </div>
   </section>
 
-  <section>
+  <section hidden>
     <h2>On the easel</h2>
     <ul class="queue" id="queue"><li class="empty">Queue is empty.</li></ul>
   </section>

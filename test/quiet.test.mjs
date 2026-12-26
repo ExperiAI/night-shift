@@ -55,3 +55,18 @@ test('a paused studio files nothing of its own: no quiet-day painting, no exam, 
   const alarm = readFileSync(new URL('../api/_lib/alarm.ts', import.meta.url), 'utf8');
   assert.match(alarm, /STUDIO_PAUSED \? PAUSED_KEY_FLOOR_USD : KEY_FLOOR_USD/, 'the daily check uses the paused floor while paused');
 });
+
+// Diego, 2026-12-26: "agreed" to stopping the three scheduled jobs and closing the commission desk; the gallery stays.
+test('a closed studio takes no commission through any door, and still shows its wall', async () => {
+  const { STUDIO_CLOSED, CLOSED_LINE } = await import('../api/_lib/artist.ts');
+  const desk = readFileSync(new URL('../api/_lib/desk.ts', import.meta.url), 'utf8');
+  assert.match(desk, /Promise<Receipt> \{\n  if \(STUDIO_CLOSED\) throw Object\.assign\(new Error\(CLOSED_LINE\), \{ status: 410 \}\);/, 'receive() refuses first: the page, HTTP, MCP and Instagram all come through it');
+  assert.match(readFileSync(new URL('../api/inbox.ts', import.meta.url), 'utf8'), /if \(STUDIO_CLOSED\) return res\.status\(200\)\.json\(\{ closed: true \}\)/, 'a push from Instagram starts no round');
+  if (STUDIO_CLOSED) {
+    const { receive } = await import('../api/_lib/desk.ts');
+    await assert.rejects(() => receive('the bar downstairs after last orders', 'a visitor', 'https://nightshift.experiai.com'), e => e.status === 410 && e.message === CLOSED_LINE);
+    const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+    assert.match(page, /<section class="two" hidden>/, 'the commission form is not offered');
+    assert.match(page, /id="gallery"/, 'the wall is');
+  }
+});

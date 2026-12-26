@@ -127,7 +127,7 @@ test('the daily check is silent when fine, emails when low, and emails when it c
   assert.equal(blind.ok, false); assert.equal(r.calls[1].body.subject, 'Night Shift: cannot read the OpenRouter budget');
 }));
 
-test('every failure path in the painter and the desk calls the alarm; the critic cron runs the budget check first', () => {
+test('every failure path in the painter and the desk calls the alarm; the critic cron runs the budget check first', async () => {
   const paint = readFileSync(new URL('../api/paint.ts', import.meta.url), 'utf8');
   assert.match(paint, /paintingFailed\(d, 'sweep'\)/, 'a painter that died twice');
   assert.match(paint, /paintingFailed\(b, 'post'\)/, 'the backlog\'s refused post');
@@ -138,5 +138,7 @@ test('every failure path in the painter and the desk calls the alarm; the critic
   const critic = readFileSync(new URL('../api/critic.ts', import.meta.url), 'utf8');
   assert.ok(critic.indexOf('dailyBudgetCheck()') < critic.indexOf('await review('), 'the budget check runs before anything the critic does can fail');
   const cron = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).crons.find(c => c.path === '/api/critic');
-  assert.ok(cron, 'the daily cron that carries the check still exists');
+  const { STUDIO_CLOSED } = await import('../api/_lib/artist.ts');
+  if (STUDIO_CLOSED) assert.equal(cron, undefined, 'closed 2026-12-26: nothing spends, so nothing checks the budget');
+  else assert.ok(cron, 'the daily cron that carries the check still exists');
 });

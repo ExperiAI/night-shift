@@ -3,7 +3,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { all, latestCritiques } from './_lib/store.js';
 import { STUDIO_CAP, acceptedToday, isHeld } from './_lib/desk.js';
-import { ARTIST } from './_lib/artist.js';
+import { ARTIST, STUDIO_CLOSED } from './_lib/artist.js';
 import { audience, instagramAccount, postInsights } from './_lib/zernio.js';
 import { captionMatches } from './_lib/reconcile.js';
 import { EXAMS, examSat, nextExam } from './_lib/exams.js';
@@ -33,7 +33,7 @@ export async function studioStatus() {
   const insights = await instagramAccount().then(a => a ? postInsights(a.id) : null).catch(() => null); // Instagram's own numbers per post, through Zernio; null when it cannot be read
   const reels = posted.filter(c => c.film && c.mediaId && (c.postedAs ? c.postedAs !== 'stills' : /\/reel\//.test(c.instagram ?? ''))).sort((a, b) => (b.painted ?? '').localeCompare(a.painted ?? '')).map(c => { const i = insights?.get(c.mediaId!); return { id: c.id, title: c.take.title, at: c.painted, instagram: c.instagram, distribution: c.distribution ?? 'feed', pace: c.pace ?? null, postedAs: c.postedAs ?? null, ...(i ? { views: i.views, reach: i.reach, held: i.held, avgWatchS: i.avgWatchS, skipRate: i.skipRate, shares: i.shares, saves: i.saves, comments: i.comments, syncedAt: i.syncedAt } : { views: null }) }; });
   return {
-    artist: ARTIST.name, build: process.env.BUILD_ID ?? null, // set per deployment by scripts/deploy-prod.sh; how the deploy proves itself
+    artist: ARTIST.name, closed: STUDIO_CLOSED, build: process.env.BUILD_ID ?? null, // set per deployment by scripts/deploy-prod.sh; how the deploy proves itself
     instagram: `https://www.instagram.com/${ARTIST.handle}/`,
     queue: { waiting: docs.filter(c => c.status === 'queued' && !isHeld(c)).length, held: docs.filter(isHeld).length, painting: docs.filter(c => c.status === 'painting').length },
     today: { accepted: acceptedToday(docs), cap: STUDIO_CAP, declined: today.filter(c => c.status === 'declined').length, failed: today.filter(c => c.status === 'failed').length, cancelled: today.filter(c => c.cancelled).length, renderSpendUsd: Number(spentToday.toFixed(3)) },
